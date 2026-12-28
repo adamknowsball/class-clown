@@ -8,7 +8,7 @@ npm run dev      # local dev server
 npm run build    # writes the finished game to the top of the repository
 ```
 
-The source is in `app/`. `npm run build` writes the finished game to the top of the repository (`index.html`, `assets/`, `sounds/`), and GitHub Pages serves that from the `main` branch. After changing anything in `app/`, run the build and commit the result too.
+The source is in `app/`. `npm run build` writes the finished game to the top of the repository (`index.html`, `assets/`, `sounds/`), and every push to `main` puts those files on GitHub Pages. It works with the Pages source set to either GitHub Actions or the `main` branch. After changing anything in `app/`, run the build and commit the result too.
 
 ## Controls
 
