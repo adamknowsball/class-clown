@@ -12,14 +12,14 @@ The source is in `app/`. `npm run build` writes the finished game to the top of 
 
 ## Controls
 
-- Computer: WASD move, mouse look, click throw, 1-8 or wheel pick an item, Q noise, F soundboard, E use, R bonk, G drink a Fizz, Shift sprint, Space jump (wheelie on the G2), V first person, Esc menu
+- Computer: WASD move, mouse look, click throw, 1-8 or wheel pick an item, Q noise, F soundboard, E use, R bonk, G drink a Fizz, Shift sprint, Space jump (hold for a wheelie on the G2), V first person, Esc menu
 - Phone: left thumb moves (push it all the way to sprint), drag on the right to look, buttons for the rest
 
 ## How it plays
 
-Lessons and breaks alternate with the bell. Adults have a view cone (shown on the minimap) and hear noise. Prank in view and they chase you; prank in earshot and they come to look. Break their line of sight, hide in a locker or sit at a free desk to lose them. There are 18 pranks to complete; progress is saved in the browser.
+Lessons and breaks alternate with the bell. Adults have a view cone (shown on the minimap) and hear noise. Prank in view and they chase you; prank in earshot and they come to look. Break their line of sight, hide in a locker or sit at a free desk to lose them. There are 19 pranks to complete; progress is saved in the browser.
 
-You start at home with a KuKirin G2. Buy Fizz (a fizzy drink banned at school) at the Snacks stand, sell it to students or drink it for a speed boost, and save up to unlock the G2 from 45 to 70 km/h.
+You start at home with a G2. Buy Fizz (a fizzy drink banned at school) at the Snacks stand, sell it to students or drink it for a speed boost, and save up to unlock the G2 from 45 to 70 km/h.
 
 ## Layout
 

@@ -55,6 +55,7 @@ const pool = Array.from({ length: 24 }, () => new THREE.Matrix4()); let pi = 0;
 const I = new THREE.Matrix4(), L = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), Z = new THREE.Matrix4().makeScale(0, 0, 0), C = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
 const joint = (m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = pool[pi++ % 24]; Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')); L.compose(P.set(x, y, z), Q, S); return o.multiplyMatrices(m, L); };
 
+const INV = new THREE.Matrix4(), GRIP = new THREE.Vector3();
 export class People {
   constructor(scene) {
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
@@ -94,7 +95,7 @@ export class People {
     else if (c.pose === 'write') { sx = [0, -2.05 + Math.sin(t * 6) * 0.12]; el = [-0.3, -0.45 + Math.cos(t * 7) * 0.12]; sz[1] = 0.12 + Math.sin(t * 1.3) * 0.2; hx = -0.1; }
     else if (c.pose === 'talk') { sx[1] = -0.75 + Math.sin(t * 3.1 + i) * 0.25; el[1] = -1.1 + Math.sin(t * 4.3) * 0.3; hx = Math.sin(t * 2.7 + i) * 0.06; }
     else if (c.pose === 'dance') { const b = t * 7.2 + (i % 3); hy -= 0.05 + Math.abs(Math.sin(b)) * 0.07; hip = [-0.25 - Math.sin(b) * 0.2, -0.25 + Math.sin(b) * 0.2]; knee = [0.5, 0.5]; sx = [-2.2 + Math.sin(b) * 0.7, -2.2 - Math.sin(b) * 0.7]; el = [-0.9, -0.9]; tw = Math.sin(b / 2) * 0.4; roll = Math.sin(b) * 0.09; }
-    else if (c.pose === 'ride') { hip = [-0.12, 0.2]; knee = [0.22, 0.25]; sx = [-0.84, -0.84]; el = [-0.42, -0.42]; sz = [0.02, 0.02]; lean = 0.08 + clamp(c.spd / 14, 0, 1) * 0.12; tw = 0; roll = c.roll || 0; }
+    else if (c.pose === 'ride') { hip = [-0.12, 0.2]; knee = [0.22, 0.25]; sx = [-0.84, -0.84]; el = [-0.42, -0.42]; sz = [0.02, 0.02]; lean = 0.08 + clamp(c.spd / 14, 0, 1) * 0.12; tw = 0; roll = c.roll || 0; const k = clamp((c.tilt || 0) / 0.8, 0, 1.3); hip = [-0.12 - k * 0.42, 0.2 - k * 0.5]; knee = [0.22 + k * 0.45, 0.25 + k * 0.4]; hy -= k * 0.07; lean += k * 0.12; hx = k * 0.35; }
     else if (c.pose === 'air') { hip = [-0.6, 0.15]; knee = [0.9, 0.5]; sx = [-0.5, -0.5]; sz = [0.9, 0.9]; }
     else if (c.pose === 'gag') { lean = 0.55 + Math.sin(t * 9) * 0.05; sx = [-1.6, -1.6]; el = [-1.9, -1.9]; hx = 0.3; }
     if (c.mood === 'laugh' && c.pose !== 'dance') { lean += 0.12 + Math.sin(t * 16 + i) * 0.03; hx -= 0.18; if (c.pose !== 'sit' && w < 0.3) { sx = [-0.5, -0.5]; el = [-1.7, -1.7]; } }
@@ -102,14 +103,16 @@ export class People {
     if (c.holding && c.throwT <= 0) { sx[1] = -0.9; el[1] = -1.15; }
     if (c.throwT > 0) { const k = 1 - c.throwT; sx[1] = k < 0.25 ? -0.8 - k * 9 : -3 + (k - 0.25) * 3.4; el[1] = k < 0.25 ? -1.3 : -0.35; tw += k < 0.3 ? -0.4 : 0.45 * c.throwT; }
     pi = 0; const la = c.lieA;
-    S.setScalar(c.size); const tilt = c.pose === 'ride' ? c.tilt || 0 : 0, m = joint(I, c.pos.x, c.pos.y + la * 0.12 + (c.pose === 'ride' ? 0.235 + Math.sin(tilt) * 0.5 : 0), c.pos.z, -la * 1.5 - tilt, c.yaw, roll); S.setScalar(1);
+    S.setScalar(c.size); const tilt = c.pose === 'ride' ? c.tilt || 0 : 0, rd = c.pose === 'ride', rf = rd ? -0.5 + 0.5 * Math.cos(tilt) - 0.105 * Math.sin(tilt) : 0, m = joint(I, c.pos.x + Math.sin(c.yaw) * rf, c.pos.y + la * 0.12 + (rd ? 0.13 + 0.105 * Math.cos(tilt) + Math.sin(tilt) * 0.5 : 0), c.pos.z + Math.cos(c.yaw) * rf, -la * 1.5 - tilt, c.yaw, roll); S.setScalar(1);
     if (la > 0.02) { sz = sz.map((v) => v + la * 0.9); hip = hip.map((v, j) => v - la * (j ? 0.5 : 0.15)); knee = knee.map((v, j) => v + la * (j ? 0.7 : 0.2)); hy = hy * (1 - la) + 0.9 * la; }
-    set('shadow', joint(m, 0, 0.012 + la * 0.03, 0, la * 1.5));
+    if (!rd) set('shadow', joint(m, 0, 0.012 + la * 0.03, 0, la * 1.5));
     const pel = joint(m, 0, hy, 0, lean * 0.3, -tw * 0.5); set('pelvis', pel);
     for (const j of [0, 1]) { const s = j ? -1 : 1; const th = joint(pel, s * 0.083, -0.05, 0, hip[j], 0, 0); set('thigh', th); const sh = joint(th, 0, -0.42, 0, knee[j]); set('shin', sh); set('shoe', joint(sh, 0, -0.4, 0, clamp(-hip[j] - knee[j], -0.5, 0.4) * (c.pose === 'sit' ? 0.2 : 0.7))); }
     const tor = joint(pel, 0, 0.02, 0, lean, tw); set('torso', tor); set('pack', c.pack ? tor : Z); set('tie', c.tie ? tor : Z); set('neck', joint(tor, 0, 0.5, 0));
     const hd = joint(tor, 0, 0.665, 0.012, hx - lean * 0.8 + (c.lookY || 0) + br, clamp(c.look, -1.2, 1.2) - tw * 0.6); set('head', hd);
     for (const k of ['calm', 'angry', 'laugh']) set(k, k === c.mood && c.pie <= 0 ? hd : Z); set('hair' + c.hair, hd); set('glasses', c.glasses ? hd : Z); set('tache', c.tache ? hd : Z); set('pie', c.pie > 0 ? hd : Z); c.headP.setFromMatrixPosition(hd);
+    // Riding: bend each arm so the hand lands exactly on its handlebar grip.
+    if (c.pose === 'ride' && c.grips) { INV.copy(tor).invert(); for (const j of c.throwT > 0 ? [0] : [0, 1]) { const s = j ? -1 : 1, d = GRIP.copy(c.grips[j]).applyMatrix4(INV); d.x -= s * 0.197; d.y -= 0.415; const A = 0.27, B = 0.29, D = clamp(d.length(), 0.2, A + B - 0.004), e = Math.acos(clamp((D * D - A * A - B * B) / (2 * A * B), -1, 1)), vy = -(A + B * Math.cos(e)), vz = B * Math.sin(e), rz = Math.asin(clamp(d.x / -vy, -0.9, 0.9)); el[j] = -e; sz[j] = s * rz; sx[j] = Math.atan2(d.z, d.y) - Math.atan2(vz, vy * Math.cos(rz)); } }
     for (const j of [0, 1]) { const s = j ? -1 : 1; const a = joint(tor, s * 0.197, 0.415, 0, sx[j], 0, s * sz[j]); set('arm', a); const f = joint(a, 0, -0.27, 0, el[j]); set('fore', f); const h = joint(f, 0, -0.24, 0); set('hand', h); if (j) c.hand.set(0, -0.07, 0.04).applyMatrix4(h); }
   }
 }
