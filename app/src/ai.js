@@ -64,6 +64,7 @@ function student(c, dt) {
   if (G.alarm > 0) { if (c.st !== 'alarm') { c.st = 'alarm'; c.pose = 'stand'; const y = pick(W.yard); go(c, y[0] + rnd(-1.5, 1.5), y[1] + rnd(-1.5, 1.5), rnd(3.4, 4.6)); } if (walk(c, dt)) { c.pose = 'talk'; idleLook(c, dt); } return; }
   if (c.st === 'alarm') { c.st = 'idle'; c.pose = 'stand'; c.wait = 0; }
   if (G.party > 0) { stop(c); c.pose = 'dance'; c.st = 'party'; return; } if (c.st === 'party') { c.st = 'idle'; c.pose = 'stand'; c.wait = 0; }
+  if (c.rush > 0) { c.rush -= dt; stop(c); c.pose = 'dance'; c.mood = 'laugh'; c.yaw += dt * 5; if (c.rush <= 0) { c.st = 'idle'; c.pose = 'stand'; c.mood = 'calm'; c.wait = 0; c.arr = true; } return; }
   const cafe = c.pos.x > 0 && c.pos.x < 24 && c.pos.z > 2 && c.pos.z < 12;
   if (G.fight > 0 && cafe) { stop(c); c.pose = 'stand'; c.st = 'fight'; c.wait -= dt; const o = c.foe; if (o) face(c, o.pos.x, o.pos.z, dt); if (c.wait < 0) { c.wait = rnd(0.9, 2.4); if (o && c.throwT <= 0) { c.throwT = 1; on('npcThrow', { c, foe: o }); } const all = G.npcs.filter((q) => q !== c && q.pos.x > 0 && q.pos.x < 24 && q.pos.z > 2 && q.pos.z < 12); if (P.pos.x > 0 && P.pos.x < 24 && P.pos.z > 2 && P.pos.z < 12 && !P.hid) all.push(P, P); c.foe = pick(all) || null; } return; }
   if (c.st === 'fight') { c.st = 'idle'; c.wait = 0; }

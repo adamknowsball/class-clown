@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Class clown</title>
+<meta name="claude:search" content="A 3D open world school prank simulator. Walk a full school with classrooms, corridors, gym, cafeteria, roof and streets, throw pies and eggs, set off sounds, start food fights, ride a KuKirin G2 e-scooter to school, sell banned fizzy drinks and escape the teachers. Third person sandbox game with missions, for computer and phone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&family=Schoolbell&display=swap">
+<link rel="stylesheet" href="./src/style.css"></head><body>
+<canvas id="game"></canvas>
+<div id="hud"><div id="tl"><div id="score">0</div><div id="clock"></div><div id="chip">Unseen</div><div id="cash"></div></div>
+<ul id="todo"></ul><canvas id="map" width="300" height="300"></canvas><div id="dot"></div><div id="pops"></div><div id="say"></div><div id="ctx"></div>
+<div id="stam"><i></i></div><div id="bar"></div>
+<div id="corner"><button id="b-snd">Sounds</button><button id="b-pause">Menu</button></div>
+<div id="touch"><button id="t-use">Use</button><button id="t-bonk">Bonk</button><button id="t-fizz">Fizz</button><button id="t-snd">Noise</button><button id="t-jump">Jump</button><button id="t-throw">Throw</button></div><div id="stick"><i></i></div></div>
+<div id="sounds" class="panel" hidden><header><h2>Soundboard</h2><button id="s-close">Close</button></header><p id="s-help">Tap a sound to blast it. <span class="pc">Q plays the last one again.</span></p><div id="s-list"></div>
+<details><summary>Add your own</summary><p>Download an MP3 from <a href="https://www.myinstants.com/" target="_blank" rel="noopener">MyInstants</a> and choose it here. It stays in this browser.</p><label for="s-file">Sound files</label><input id="s-file" type="file" accept="audio/*,.mp3,.wav,.ogg" multiple><p id="s-msg" role="status"></p></details></div>
+<div id="menu"><div id="card"><h1>Class clown</h1><p id="m-text">You're late. Take the KuKirin G2 to school and cause some trouble.</p><div id="m-row"><button id="play" disabled>Loading</button><button id="m-time">Time: Day</button><button id="m-gfx">Graphics: Auto</button><button id="m-mute">Sound: On</button></div>
+<p id="m-tip">Pick a prank to put a marker on it.</p><ul id="m-list"></ul>
+<p class="pc help"><b>WASD</b> move, <b>mouse</b> look, <b>click</b> throw, <b>1-8</b> or wheel pick item, <b>Q</b> noise, <b>F</b> soundboard, <b>E</b> use, <b>R</b> bonk, <b>G</b> drink a Fizz, <b>Shift</b> sprint, <b>Space</b> jump (wheelie on the G2), <b>V</b> first person, <b>Esc</b> menu</p><p class="tc help">Left thumb moves, push it all the way to sprint. Drag on the right to look.</p></div></div>
+<div id="fade"><b></b><span></span></div>
+<script>addEventListener("error",function(e){if(!window.game){document.getElementById("m-text").textContent="The game could not start on this browser. Reload the page, or try another browser."}},true)</script>
+<script type="module" src="./src/main.js"></script></body></html>
