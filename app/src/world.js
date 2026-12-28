@@ -259,6 +259,9 @@ export function buildWorld(scene, quality) {
   sign(scene, 1.5, 0.45, -36, 2.75, 67.9, Math.PI, (c, w, h) => { c.fillStyle = '#ffc42e'; c.fillRect(0, 0, w, h); c.fillStyle = '#2b1b12'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '40px "Lilita One",Impact'; c.fillText('HOME', w / 2, h / 2 + 3); });
   flat('pave', -37.2, -32.6, 62, 67.8, 0.026); flat('pave', -18, -3, 71.4, 74, 0.023);
   for (let i = 0; i < 7; i++) { B.add('metal', put(new THREE.CylinderGeometry(0.035, 0.035, 0.13, 12), -17 + i * 0.13, 1.89, 71.5), 0x2fc27a); }
+  // striped speed bumps on the road and the school path
+  G.bumps = [...[42, 36.5, 31, 25.5].map((z) => ({ x: -6, z, w: 6, along: true })), { x: -24, z: 56, w: 8 }, { x: 10, z: 56, w: 8 }];
+  for (const b of G.bumps) for (let i = 0; i < b.w * 2; i++) { const d = -b.w / 2 + 0.25 + i * 0.5, g = new THREE.CylinderGeometry(0.42, 0.42, 0.5, 20); B.add('plain', b.along ? put(g, b.x + d, 0.02, b.z, 0, 0, Math.PI / 2, 0.055 / 0.42, 1, 1) : put(g, b.x, 0.02, b.z + d, Math.PI / 2, 0, 0, 1, 1, 0.055 / 0.42), i % 2 ? 0x2a2d31 : 0xf2b51d); }
   // houses
   const house = (x, z, ry, c) => {
     const gw = ry % Math.PI ? 8 : 10, gd = ry % Math.PI ? 10 : 8, s = Math.sin(ry), k = Math.cos(ry), P = (a, b) => [x + k * a + s * b, z - s * a + k * b];
